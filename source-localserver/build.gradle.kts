@@ -10,11 +10,9 @@ android {
 
 dependencies {
     implementation(projects.sourceApi)
-    implementation(projects.i18n)
     implementation(projects.core.common)
     implementation(projects.domain)
     implementation(libs.metro.runtime)
-    implementation(libs.jsoup)
     implementation(libs.bundles.okhttp)
-    implementation(libs.bundles.kotlinx.coroutines)
+    implementation(libs.bundles.serialization)
 }
