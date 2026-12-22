@@ -196,13 +196,7 @@ kotlin {
     }
 }
 
-baselineProfile {
-    baselineProfileOutputDir = "baselineProfiles"
-    mergeIntoMain = true
-}
-
 dependencies {
-    baselineProfile(projects.baselineProfile)
 
     implementation(projects.i18n)
     implementation(projects.icons.customMaterialSymbols)
