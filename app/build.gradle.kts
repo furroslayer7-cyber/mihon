@@ -17,7 +17,6 @@ plugins {
 
     alias(libs.plugins.metro)
     alias(libs.plugins.aboutLibraries)
-    alias(libs.plugins.androidx.baselineProfile)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.apollo)
 }
