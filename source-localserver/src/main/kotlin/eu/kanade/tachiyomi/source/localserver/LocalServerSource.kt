@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.source.localserver
 
-import android.content.Context
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -16,12 +15,14 @@ import eu.kanade.tachiyomi.source.model.SMangaUpdate
 import eu.kanade.tachiyomi.source.online.HttpSource
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import tachiyomi.core.common.preference.Preference
+import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.domain.chapter.service.ChapterRecognition
 import java.net.URLEncoder
 import kotlin.time.Duration.Companion.days
 
 /**
- * Fuente que lee series desde un servidor HTTP local en la PC (ver server.py).
+ * Fuente que lee series desde un servidor HTTP local en la PC.
  *
  * El servidor expone una API JSON:
  *   /api/series                              -> lista de series
@@ -30,17 +31,20 @@ import kotlin.time.Duration.Companion.days
  *                                               extrayendo imágenes de .cbz/.zip/.epub)
  *   /api/cover?series=...                    -> portada (cover.* o primera imagen)
  *   /api/info?series=...                     -> details.json de la serie (opcional)
+ *
+ * La URL del servidor se configura en Ajustes > Avanzado > Servidor local.
+ * Valor por defecto: [URL_DEFAULT].
  */
 @Inject
 @SingleIn(AppScope::class)
 class LocalServerSource(
-    private val context: Context,
+    private val preferenceStore: PreferenceStore,
 ) : HttpSource(), Source, UnmeteredSource {
 
-    /**
-     * IMPORTANTE: cámbiala por la IP local de tu PC (ipconfig) si es distinta.
-     */
-    override val baseUrl: String = "http://192.168.1.104:8080"
+    private val serverUrlPref: Preference<String> = preferenceStore.getString(URL_KEY, URL_DEFAULT)
+
+    override val baseUrl: String
+        get() = serverUrlPref.get()
 
     override val name: String = "Servidor Local PC"
 
@@ -54,10 +58,12 @@ class LocalServerSource(
 
     companion object {
         const val ID = 9876543210L
+        const val URL_KEY = "local_server_url"
+        const val URL_DEFAULT = "http://192.168.1.104:8080"
         private val LATEST_THRESHOLD = 7.days.inWholeMilliseconds
     }
 
-    // ---------------- DTOs del server.py ----------------
+    // ---------------- DTOs del server ----------------
 
     @Serializable
     data class SeriesDto(val title: String, val path: String, val lastModified: Long = 0L)
